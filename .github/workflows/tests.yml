@@ -12,6 +12,11 @@ jobs:
         exclude:
           - os: macos-latest
             python: "3.9"
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-24.04    # the newest Ubuntu has no Python 3.9
+            python: "3.9"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
