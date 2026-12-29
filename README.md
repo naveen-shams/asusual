@@ -107,7 +107,7 @@ No AI, no network, no settings.
 - **Some things pass unseen:** a small drop, such as 214 tests to 200, a line that only comes sometimes, a changed version number, or how long a single step took.
 - **It is not for full-screen programs** such as `vim` or `top`. The command writes to a pipe, so progress bars may look simpler than usual.
 - **What is stored:** the lines of the last 20 good runs, in `~/.local/state/asusual` (Windows: `%LOCALAPPDATA%\asusual`). Values that look like passwords, tokens or keys are blanked first, but no filter knows them all. With `-q` and `--json`, the full output of the last run is stored as it was.
-- **Tested** on Windows 11 with Python 3.14, and on Linux with 3.9 and 3.11. macOS has not been tried yet.
+- **Tested** on Windows 11 with Python 3.14, and on Linux with 3.9 and 3.11. The automatic tests also pass on macOS with Python 3.14.
 
 ## Similar tools
 
