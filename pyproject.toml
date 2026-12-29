@@ -9,12 +9,17 @@ description = "Run a command, and hear when something about it was not as usual,
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
+authors = [{ name = "naveen-shams" }]
 keywords = ["cli", "cron", "ci", "backup", "monitoring", "logs", "silent-failure"]
 classifiers = [
     "Environment :: Console",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/naveen-shams/asusual"
+Issues = "https://github.com/naveen-shams/asusual/issues"
 
 [project.scripts]
 asusual = "asusual:entry"

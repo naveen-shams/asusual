@@ -4,7 +4,7 @@
 
 Put `asusual` in front of a command you run often. It learns what that command normally prints, and tells you when a run was different: a line that is new, a line that never came, or a number far from its usual range.
 
-![pytest ends green with "22 passed" and exit code 0. asusual points out that tests/test_login.py did not run, and that 22 tests is not the usual 33 to 34.](docs/screenshot.png)
+![pytest ends green with "22 passed" and exit code 0. asusual points out that tests/test_login.py did not run, and that 22 tests is not the usual 33 to 34.](https://raw.githubusercontent.com/naveen-shams/asusual/main/docs/screenshot.png)
 
 The login tests are gone, and pytest is happy. Nothing failed, because nothing ran.
 
@@ -12,13 +12,11 @@ The login tests are gone, and pytest is happy. Nothing failed, because nothing r
 
 You need Python 3.9 or newer. There is nothing else to install.
 
-Download this repository, open its folder, and run:
-
 ```
-pipx install .
+pip install asusual
 ```
 
-`pip install .` works too. Or copy the single file [`asusual.py`](asusual.py) anywhere and use `python asusual.py` in place of `asusual`.
+`pipx install asusual` works too. Or copy the single file [`asusual.py`](https://github.com/naveen-shams/asusual/blob/main/asusual.py) anywhere and use `python asusual.py` in place of `asusual`.
 
 ## Use it
 
@@ -84,7 +82,7 @@ Without `--name`, a command is remembered for the folder you run it in.
 
 I broke 14 real commands in ways that still end with exit code 0: a backup of a database that was down, a typo in `go test -run`, `apt-get update` without a reachable mirror, and so on. asusual reported **all 14**. Before that, it stayed quiet in **278 of 280** healthy runs, in which files, rows and tests were added along the way.
 
-These are examples, not a benchmark, and some of them shaped the rules. The [measurements](docs/measurements.md) say which, and how to repeat them.
+These are examples, not a benchmark, and some of them shaped the rules. The [measurements](https://github.com/naveen-shams/asusual/blob/main/docs/measurements.md) say which, and how to repeat them.
 
 ## How it works
 
