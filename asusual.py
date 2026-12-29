@@ -27,7 +27,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 KEEP_RUNS = 20  # good runs remembered per command
 LEARN_RUNS = 5  # good runs needed before a successful run is judged
@@ -710,17 +710,11 @@ def run_command(command, quiet, output, log):
 # Telling the person
 # ---------------------------------------------------------------------------
 
-LABELS = {"new": ("NEW", "33"), "changed": ("CHANGED", "33"), "missing": ("MISSING", "31"), "number": ("NUMBER", "35"), "time": ("TIME", "36")}
+LABELS = {"new": "NEW", "changed": "CHANGED", "missing": "MISSING", "number": "NUMBER", "time": "TIME"}
 
 
 def say(text=""):
     print(text, file=sys.stderr, flush=True)
-
-
-def paint(text, code):
-    if "NO_COLOR" in os.environ or not sys.stderr.isatty():
-        return text
-    return f"\x1b[{code}m{text}\x1b[0m"
 
 
 def plural(count, word):
@@ -741,15 +735,15 @@ def pick(found, limit):
 
 
 def show_findings(found, limit):
-    for kind, (label, color) in LABELS.items():
+    for kind, label in LABELS.items():
         group = [f for f in found if f["kind"] == kind]
         shown = pick(group, limit)
         for f in shown:
-            say(f"  {paint(f'{label:<8}', color)} {tidy(f['text'])}")
+            say(f"  {label:<8} {tidy(f['text'])}")
             if f["detail"]:
-                say(f"           {paint(tidy(f['detail']), '2')}")
+                say(f"           {tidy(f['detail'])}")
         if len(group) > len(shown):
-            say(f"           {paint(f'... and {len(group) - len(shown)} more', '2')}")
+            say(f"           ... and {len(group) - len(shown)} more")
 
 
 def report(run, quiet=False):
@@ -765,14 +759,14 @@ def report(run, quiet=False):
         if not found:
             return say(f"{head}, but the output looks as usual ({compared})")
         say()
-        say(paint(f"{head} ({compared})", "1"))
+        say(f"{head} ({compared})")
         if new:
             say("\n  Not in any good run:")
             shown = pick(new, 40)
             for f in shown:
                 say(f"    {f['text']}")
             if len(new) > len(shown):
-                say(paint(f"    ... and {len(new) - len(shown)} more", "2"))
+                say(f"    ... and {len(new) - len(shown)} more")
         if missing:
             more = f", and {len(missing) - 1} more" if len(missing) > 1 else ""
             say(f"\n  In every good run, but not here:\n    {missing[0]['text']}{more}")
@@ -780,18 +774,18 @@ def report(run, quiet=False):
     if not found:
         if not quiet:
             if runs < LEARN_RUNS:
-                say(paint(f"asusual: learning, {runs + 1} of {LEARN_RUNS} good runs seen", "2"))
+                say(f"asusual: learning, {runs + 1} of {LEARN_RUNS} good runs seen")
             else:
                 extra = f", {plural(left_out, 'new line')} as this command often has" if left_out else ""
-                say(paint(f"asusual: as usual ({compared}{extra})", "2"))
+                say(f"asusual: as usual ({compared}{extra})")
         return None
     say()
     were = "thing was" if len(found) == 1 else "things were"
-    say(paint(f"asusual: {len(found)} {were} not as usual ({compared})", "1"))
+    say(f"asusual: {len(found)} {were} not as usual ({compared})")
     say()
     show_findings(found, 10)
     say()
-    return say(paint("  If this is fine, run: asusual --ok", "2"))
+    return say("  If this is fine, run: asusual --ok")
 
 
 # ---------------------------------------------------------------------------
@@ -880,6 +874,7 @@ def parse(argv):
         description="Run a command, and hear when something about it was not as usual.",
         allow_abbrev=False,
     )
+    parser.color = False  # Python 3.14 colors the help
     add = parser.add_argument
     add("-q", "--quiet", action="store_true", help="hide the output, and print only what was not as usual")
     add("-s", "--strict", action="store_true", help=f"exit with {STRICT_EXIT} if a successful run was not as usual")
@@ -970,7 +965,7 @@ def main(argv=None):
                     say("\n  Last lines:")
                     for line in memory.log.read_bytes().splitlines()[-20:]:
                         say(f"    {clean(decode(line))}")
-                say(paint(f"\n  Full output: {memory.log}", "2"))
+                say(f"\n  Full output: {memory.log}")
     except Exception as error:  # a problem in here must never change what the command's caller sees
         say(f"asusual: could not judge this run ({type(error).__name__}: {error}). The command itself was not affected.")
         return code

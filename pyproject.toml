@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "asusual"
-version = "1.0.0"
+version = "1.0.1"
 description = "Run a command, and hear when something about it was not as usual, even if it says it succeeded."
 readme = "README.md"
 requires-python = ">=3.9"

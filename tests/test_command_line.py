@@ -1,6 +1,7 @@
 """The program as it is really used: started from a shell, around real commands."""
 
 import gzip
+import io
 import json
 import os
 import signal
@@ -10,6 +11,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import asusual
@@ -206,6 +208,18 @@ class CommandLineTest(unittest.TestCase):
     @unittest.skipIf(os.name == "nt", "signals work differently on Windows")
     def test_a_command_ended_by_a_signal(self):
         self.assertEqual(self.job("import os; os.kill(os.getpid(), 9)")[0], 137)
+
+    def test_help_and_reports_are_plain_text(self):
+        self.env["FORCE_COLOR"] = "1"
+        self.assertNotIn(b"\x1b", self.asusual("--help")[1])
+        found = [{"kind": kind, "text": "a line", "detail": "0, usually 9"} for kind in asusual.LABELS]
+        screen = io.StringIO()
+        screen.isatty = lambda: True
+        with mock.patch("sys.stderr", screen):
+            for failed in (False, True):
+                asusual.report({"found": found, "compared": 5, "left_out": 0, "failed": failed, "code": 1})
+        self.assertIn("MISSING  a line", screen.getvalue())
+        self.assertNotIn("\x1b", screen.getvalue())
 
 
 if __name__ == "__main__":
